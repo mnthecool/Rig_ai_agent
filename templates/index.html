@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rig AI Agent — Expert PC Builder & Tech Assistant</title>
+  <meta name="description" content="AI-powered PC building assistant powered by IBM Watsonx.ai">
+  <meta name="theme-color" content="#0d1117">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sidebar-overlay"></div>
+
+<!-- Toast container -->
+<div class="toast-container"></div>
+
+<!-- ═══════ APP WRAPPER ═══════════════════════════════════════ -->
+<div class="app-wrapper">
+
+  <!-- ─── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="/" class="logo">
+        <div class="logo-icon">🖥️</div>
+        <div class="logo-text">Rig <span>AI</span></div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+
+      <button class="nav-item active" data-panel="chat">
+        <span class="icon"><i class="bi bi-chat-dots"></i></span>
+        <span>Chat Assistant</span>
+      </button>
+
+      <button class="nav-item" data-panel="build">
+        <span class="icon"><i class="bi bi-pc-display-horizontal"></i></span>
+        <span>PC Build Planner</span>
+      </button>
+
+      <button class="nav-item" data-panel="compare">
+        <span class="icon"><i class="bi bi-arrow-left-right"></i></span>
+        <span>Hardware Compare</span>
+      </button>
+
+      <div class="nav-section-label" style="margin-top:12px">Quick Actions</div>
+
+      <button class="nav-item" id="newChatBtn">
+        <span class="icon"><i class="bi bi-plus-square"></i></span>
+        <span>New Chat</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)">
+        <span id="statusDot" class="status-dot yellow"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-dim)">
+        Powered by IBM Watsonx.ai
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="btn-icon hamburger" id="hamburger" title="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <div style="flex:1">
+        <div class="topbar-title" id="topbarTitle">💬 Chat</div>
+        <div class="topbar-subtitle" id="topbarSubtitle">Ask anything about tech &amp; PC building</div>
+      </div>
+      <button class="btn-icon" id="themeToggle" title="Toggle theme">☀️</button>
+    </header>
+
+    <!-- ════════ CHAT PANEL ══════════════════════════════════ -->
+    <div class="panel active" data-panel="chat" style="flex-direction:row">
+
+      <!-- Message list -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome splash injected by JS -->
+        </div>
+
+        <!-- Input area -->
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="Ask about PC builds, compare hardware, get local pricing… (Shift+Enter for new line)"
+            ></textarea>
+            <button class="btn-send" id="sendBtn" title="Send">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+          <div class="input-hints">
+            <span>Press <kbd style="background:var(--bg-card);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:10px">Enter</kbd> to send &nbsp;·&nbsp; <kbd style="background:var(--bg-card);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:10px">Shift+Enter</kbd> for new line</span>
+            <span>Double-click a message to copy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search results sidebar -->
+      <div class="search-results-panel">
+        <div style="font-size:12px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px">
+          🔍 Web Sources
+        </div>
+        <div id="searchResultsList"></div>
+      </div>
+    </div>
+    <!-- END CHAT PANEL -->
+
+    <!-- ════════ PC BUILD PANEL ══════════════════════════════ -->
+    <div class="panel" data-panel="build">
+      <div class="panel-content">
+        <div class="panel-header">
+          <h2>🖥️ PC Build Planner</h2>
+          <p>Get an AI-generated custom PC build with local pricing, availability &amp; service-centre checks.</p>
+        </div>
+
+        <!-- Build config form -->
+        <div class="build-form-card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="buildBudget">Budget Amount</label>
+              <input type="text" id="buildBudget" class="form-control" placeholder="e.g. 80000 or 1500">
+            </div>
+            <div class="form-group">
+              <label for="buildCurrency">Currency</label>
+              <select id="buildCurrency" class="form-select">
+                <option value="INR">₹ INR — Indian Rupee</option>
+                <option value="USD" selected>$ USD — US Dollar</option>
+                <option value="EUR">€ EUR — Euro</option>
+                <option value="GBP">£ GBP — British Pound</option>
+                <option value="AED">AED — UAE Dirham</option>
+                <option value="SGD">SGD — Singapore Dollar</option>
+                <option value="AUD">AUD — Australian Dollar</option>
+                <option value="CAD">CAD — Canadian Dollar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="buildUsage">Primary Use Case</label>
+              <select id="buildUsage" class="form-select">
+                <option value="Gaming (1080p/1440p)">🎮 Gaming (1080p/1440p)</option>
+                <option value="Gaming (4K high-end)">🎯 Gaming (4K High-End)</option>
+                <option value="Video editing and content creation">🎬 Video Editing / Creation</option>
+                <option value="3D rendering and VFX">🌐 3D Rendering / VFX</option>
+                <option value="Programming and software development">💻 Programming / Dev</option>
+                <option value="Office work and productivity">📊 Office / Productivity</option>
+                <option value="Streaming and gaming">📡 Streaming + Gaming</option>
+                <option value="Machine learning and AI workloads">🤖 ML / AI Workloads</option>
+                <option value="General use">🖱️ General Use</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="buildCountry">Country</label>
+              <input type="text" id="buildCountry" class="form-control" placeholder="e.g. India, USA, Germany">
+            </div>
+            <div class="form-group">
+              <label for="buildCity">City</label>
+              <input type="text" id="buildCity" class="form-control" placeholder="e.g. Mumbai, New York">
+            </div>
+          </div>
+          <button class="btn-primary" id="buildSubmitBtn">
+            <i class="bi bi-lightning-fill"></i> Generate Build
+          </button>
+        </div>
+
+        <!-- Build results (shown after generation) -->
+        <div id="buildResults" class="build-results">
+          <div class="build-total-bar">
+            <div>
+              <div class="total-label">Estimated Total Cost</div>
+              <div class="total-amount" id="buildTotalAmount">—</div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);max-width:300px">
+              ⚠️ Prices are approximate &amp; sourced from the web. Verify before purchase.
+            </div>
+          </div>
+          <div class="components-grid" id="buildComponentGrid"></div>
+          <div class="build-ai-notes" id="buildAiNotes"></div>
+        </div>
+      </div>
+    </div>
+    <!-- END BUILD PANEL -->
+
+    <!-- ════════ HARDWARE COMPARE PANEL ══════════════════════ -->
+    <div class="panel" data-panel="compare">
+      <div class="panel-content">
+        <div class="panel-header">
+          <h2>⚡ Hardware Comparison</h2>
+          <p>Deep side-by-side technical comparison of any two CPUs, GPUs, laptops, or other hardware.</p>
+        </div>
+
+        <!-- Compare form -->
+        <div class="compare-form">
+          <div class="form-group">
+            <label for="compareProductA">Product A</label>
+            <input type="text" id="compareProductA" class="form-control"
+              placeholder="e.g. RTX 4070 Super">
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:2px;font-size:18px;color:var(--text-dim)">vs</div>
+          <div class="form-group">
+            <label for="compareProductB">Product B</label>
+            <input type="text" id="compareProductB" class="form-control"
+              placeholder="e.g. RX 7800 XT">
+          </div>
+          <button class="btn-primary" id="compareSubmitBtn" style="flex-shrink:0">
+            <i class="bi bi-arrow-left-right"></i> Compare
+          </button>
+        </div>
+
+        <!-- Comparison table -->
+        <div id="compareResults" class="compare-results">
+          <!-- Table header -->
+          <div class="compare-header-row">
+            <div class="compare-header-cell">Specification</div>
+            <div class="compare-header-cell product-a" id="compareHeaderA">Product A</div>
+            <div class="compare-header-cell product-b" id="compareHeaderB">Product B</div>
+          </div>
+          <!-- Spec rows (injected by JS) -->
+          <div id="compareTableBody"></div>
+          <!-- Winner banner -->
+          <div class="compare-winner-banner" style="display:none">
+            <span id="compareWinner">🏆 Winner: —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END COMPARE PANEL -->
+
+  </div><!-- end main-content -->
+</div><!-- end app-wrapper -->
+
+<!-- App script -->
+<script src="/static/app.js"></script>
+</body>
+</html>
